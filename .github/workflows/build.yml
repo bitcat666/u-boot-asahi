@@ -1,0 +1,23 @@
+name: Build U-Boot for Apple A10
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build U-Boot for Apple T8010 D11
+        run: |
+          cp configs/apple_m1_defconfig configs/apple_t8010_defconfig
+          sed -i 's/t8103-j274/t8010-d11/' configs/apple_t8010_defconfig
+          make apple_t8010_defconfig
+          make -j$(nproc)
+          mkdir out
+          cp u-boot.bin u-boot-nodtb.bin u-boot.dtb out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: u-boot-t8010
+          path: out/
